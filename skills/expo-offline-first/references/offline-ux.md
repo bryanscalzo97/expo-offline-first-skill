@@ -33,6 +33,13 @@ Render outbox jobs inline, where the result will appear (top of the list / insid
 | waiting | "Waiting for connection" + the user's input (thumbnail, title) | Remove |
 | sending | spinner / progress | none |
 | failed | the specific error message (`outbox.errors.<code>`) | Retry, Remove |
+| conflict | "This was changed on another device." | Keep mine, Take theirs, Remove |
+
+`conflict` is a `failed` job whose code is `conflict` and whose `conflictRecord` is set. It
+appears only when the table's policy asked the user (or an automatic rebase conflicted a second
+time). Last-write-wins and server-wins never show it. Retry is hidden: resending that
+Idempotency-Key would replay the stored 409. Keep mine resends with a new key; Take theirs
+applies the server row. See `conflicts.md`.
 
 Use the local attachment (`attachmentUri(job.attachment)`) for the thumbnail: it's on disk.
 

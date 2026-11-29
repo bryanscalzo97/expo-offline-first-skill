@@ -30,7 +30,11 @@ npx skills add bryanscalzo97/expo-offline-first-skill --skill expo-offline-first
 - **Durable outbox** in `expo-sqlite`: schema, `pending / sending / failed / done` state machine,
   files copied to Documents, client UUID as `Idempotency-Key`, backoff, reconnect/foreground
   triggers, single-flight processing, crash recovery, cleanup
-- **Server idempotency**: a framework-agnostic `withIdempotency()` handler wrapper
+- **Optional conflicts**: when the same row can change on two devices, a per-table policy
+  (last-write-wins by `version` by default, or server-wins, field merge, ask the user) on top
+  of the outbox. Not a sync engine
+- **Server idempotency**: a framework-agnostic `withIdempotency()` handler wrapper, and the
+  difference between `409 in_progress` and `409 version_conflict`
 - **Auth offline**: stay signed in on an offline cold start; guard purchases and sign-in
 - **UX**: Spotify / Apple Music style indicator above the tab bar with "Back online", pending
   cards, grouped "ready" toast, no blocking modals, accessibility, i18n
@@ -47,7 +51,7 @@ It builds on, and references, the official `expo-data-fetching` skill from
 skills/expo-offline-first/
   SKILL.md        Entry point the agent reads (concise, links below)
   references/     Deep dives per topic
-  examples/       Copy-pasteable TypeScript (client, UI, server) + a bun test
+  examples/       Copy-pasteable TypeScript (client, UI, server) + bun tests
 ```
 
 ## Stack assumed

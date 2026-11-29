@@ -9,16 +9,20 @@ The server stays the source of truth. The client:
 - persists a **small allowlist** of query results so screens render offline (`query-persistence.md`)
 - queues **writes that must not be lost** in a durable SQLite outbox and replays them with an
   `Idempotency-Key` (`outbox.md`, `idempotency.md`)
+- when the same row can change on a second device, resolves that with a **per-table policy**
+  (last-write-wins by version, unless the project says otherwise) (`conflicts.md`)
 - guards actions that cannot be queued (purchases, sign-in) (`auth-and-guards.md`)
 
 Choose it when:
 
 - Writes are mostly **append-only or create-style** (post, upload, order, generate, submit form, like).
-- One user edits their own data; conflicts are rare and "last write wins" or "server decides" is fine.
+- The same person may edit a row from a second device, and you can say whose write wins (or ask
+  them). That is a policy on the outbox, not a sync engine.
 - Offline is a *degraded mode* (minutes to hours), not the main mode.
 - You already use TanStack Query (see the `expo-data-fetching` skill for the basics).
 
-Cost: ~5 small files, no new backend.
+Cost: ~5 small files, no new backend. The conflict layer is a few more, and only for the tables
+that need it. The server grows a `version` column and one 409, not a sync service.
 
 ## Option B: Local-first database with sync
 
@@ -33,22 +37,26 @@ The local DB is the source of truth; a sync engine reconciles with the server.
 
 Choose it when:
 
-- Users **edit the same records** from several devices or collaborate (needs merge/CRDT rules).
+- Several people edit the same records at once and you need merges you don't want to write
+  (CRDTs, presence, live cursors).
 - The app must work **offline for days** with full read/write (field work, inspections, POS, notes).
 - You need **complex local queries** over large data (search, joins, aggregates) offline.
 
 Cost: schema duplicated on device, migrations on both sides, conflict policy, sync auth rules,
-a new backend dependency. Do not add this "just in case".
+a new backend dependency. Do not add this "just in case". Two devices occasionally editing one
+row is a `version` column and a 409 (`conflicts.md`).
 
 ## Quick decision
 
 ```
-Need multi-device editing of the same records, or days offline with full CRUD?
+Need realtime collaboration, CRDTs, days offline with full CRUD, or large local queries?
   yes -> Option B (sync DB)
-  no  -> Writes are creates/uploads/one-shot actions?
-           yes -> Option A (cache + outbox)
-           no  -> Option A + optimistic mutations with resumePausedMutations()
-                  for low-stakes edits (toggle, rename) that may be lost on app kill
+  no  -> The same rows can be updated or deleted from more than one device?
+           yes -> Option A + a per-table conflict policy (conflicts.md)
+           no  -> Writes are creates/uploads/one-shot actions?
+                    yes -> Option A (cache + outbox)
+                    no  -> Option A + optimistic mutations with resumePausedMutations()
+                           for low-stakes edits (toggle, rename) that may be lost on app kill
 ```
 
 `resumePausedMutations()` (TanStack) survives reconnects but only survives an app kill if the
