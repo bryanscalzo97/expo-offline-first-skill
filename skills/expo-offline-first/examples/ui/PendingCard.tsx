@@ -15,7 +15,7 @@ const ACTION_HIT_SLOP = 8;
 
 export function PendingCard({ job }: { job: OutboxJob }) {
   const { t } = useTranslation();
-  const { retry, cancel } = useOutbox();
+  const { retry, cancel, keepMine, takeTheirs } = useOutbox();
   const styles = themedStyles[useColorSchemeName()];
   const state = displayState(job);
   if (!state) return null;
@@ -26,6 +26,9 @@ export function PendingCard({ job }: { job: OutboxJob }) {
       : state === "sending"
         ? t("outbox.sending")
         : t(errorMessageKey(job.lastErrorCode));
+  // Keep mine / Take theirs only when the policy left the job for the user.
+  // Automatic policies never set `conflictRecord`.
+  const needsChoice = state === "conflict" && job.conflictRecord != null;
 
   return (
     <View style={styles.card} accessible accessibilityLabel={label} accessibilityLiveRegion="polite">
@@ -33,6 +36,16 @@ export function PendingCard({ job }: { job: OutboxJob }) {
       <Text style={styles.label} numberOfLines={2}>
         {label}
       </Text>
+      {needsChoice ? (
+        <Pressable onPress={() => void keepMine(job.id)} accessibilityRole="button" hitSlop={ACTION_HIT_SLOP}>
+          <Text style={styles.action}>{t("outbox.keepMine")}</Text>
+        </Pressable>
+      ) : null}
+      {needsChoice ? (
+        <Pressable onPress={() => void takeTheirs(job.id)} accessibilityRole="button" hitSlop={ACTION_HIT_SLOP}>
+          <Text style={styles.action}>{t("outbox.takeTheirs")}</Text>
+        </Pressable>
+      ) : null}
       {canRetry(job) ? (
         <Pressable onPress={() => void retry(job.id)} accessibilityRole="button" hitSlop={ACTION_HIT_SLOP}>
           <Text style={styles.action}>{t("outbox.retry")}</Text>
@@ -49,7 +62,15 @@ export function PendingCard({ job }: { job: OutboxJob }) {
 
 function createStyles(theme: ThemeTokens) {
   return StyleSheet.create({
-    card: { flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderRadius: 14, backgroundColor: theme.surfaceMuted },
+    card: {
+      flexDirection: "row",
+      alignItems: "center",
+      flexWrap: "wrap",
+      gap: 12,
+      padding: 12,
+      borderRadius: 14,
+      backgroundColor: theme.surfaceMuted,
+    },
     label: { flex: 1, fontSize: 14, color: theme.text },
     action: { fontSize: 14, fontWeight: "600", color: theme.accent },
   });

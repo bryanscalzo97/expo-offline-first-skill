@@ -12,6 +12,8 @@
     "sending": "Sending…",
     "retry": "Retry",
     "remove": "Remove",
+    "keepMine": "Keep mine",
+    "takeTheirs": "Take theirs",
     "view": "View",
     "readyTitle": "Ready",
     "readyGroup_one": "{{count}} item ready",
@@ -24,6 +26,9 @@
       "rate_limited": "You've hit the limit for now. Try again later.",
       "auth": "Your session expired. Sign in and retry.",
       "rejected": "This couldn't be sent. Edit it or remove it.",
+      "in_progress": "The server is still finishing this. It will retry.",
+      "conflict": "This was changed on another device.",
+      "apply": "Saved on the server, but this device couldn't store it. Retry to finish.",
       "interrupted": "The app closed while sending. Retrying may send it again.",
       "file_missing": "The attached file is no longer available."
     }

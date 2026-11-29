@@ -1,4 +1,4 @@
 interface:
   display_name: "Expo Offline First"
-  short_description: "Make Expo / React Native apps work offline: network awareness, persisted cache, durable outbox with idempotent retries, and offline UX"
-  default_prompt: "Use $expo-offline-first to make this Expo app work offline: wire connectivity into TanStack Query, persist the right queries, queue writes in a durable SQLite outbox with Idempotency-Key retries, and add a non-blocking offline indicator."
+  short_description: "Make Expo / React Native apps work offline: network awareness, persisted cache, durable outbox with idempotent retries, optional per-table conflict policy, and offline UX"
+  default_prompt: "Use $expo-offline-first to make this Expo app work offline: wire connectivity into TanStack Query, persist the right queries, queue writes in a durable SQLite outbox with Idempotency-Key retries, add a per-table conflict policy only if the same row can change on two devices, and add a non-blocking offline indicator."
